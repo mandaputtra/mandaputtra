@@ -72,3 +72,11 @@ All posts auto-use `layouts/post.njk` via `posts/posts.11tydata.json`.
 - **Tags**: Filtered list excludes: `all`, `nav`, `post`, `posts` (see `_11ty/getTagList.js`)
 - **Markdown**: `markdown-it` with `markdown-it-anchor` for header permalinks
 - **Syntax highlighting**: Uses `@11ty/eleventy-plugin-syntaxhighlight`
+
+## shorttap pages
+
+`explore/shorttap/` holds the public app page, privacy policy and changelog of the shorttap Android app. Google Play and the app itself link to `/explore/shorttap/privacy/`, so do not move it.
+
+- Keep `_includes/layouts/shorttap.njk` free of scripts, analytics and third-party requests.
+- The privacy policy source is `docs/policy/privacy-policy.md` in the shorttap repository. Change it there first, then copy it here with the same effective date.
+- When to update each page is listed in `AGENTS.md` of the shorttap repository.

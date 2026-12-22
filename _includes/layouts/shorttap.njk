@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }}</title>
+  <meta name="description" content="{{ description }}">
+  <link rel="icon" href="/img/shorttap/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/explore-shorttap.css">
+</head>
+
+{# Keep this layout free of scripts and third-party requests: the Play privacy policy page uses it. #}
+<body>
+  <header>
+    <a class="brand" href="/explore/shorttap/"><img src="/img/shorttap/icon.svg" alt="" width="32" height="32">shorttap</a>
+    <nav aria-label="shorttap">
+      <a href="/explore/shorttap/changelog/">Changelog</a>
+      <a href="/explore/shorttap/privacy/">Privacy</a>
+    </nav>
+  </header>
+  <main>
+    {{ content | safe }}
+  </main>
+  <footer>
+    <p>Made by <a href="/about/">Manda Putra</a>. <a href="/explore/">More projects</a></p>
+  </footer>
+</body>
+
+</html>

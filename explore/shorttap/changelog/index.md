@@ -1,0 +1,34 @@
+---
+layout: layouts/shorttap.njk
+title: shorttap changelog
+description: What changed in shorttap, newest first.
+---
+
+# Changelog
+
+Newest first. shorttap is not on Google Play yet, so these changes are in version 0.1.0 before its first release.
+
+## 0.1.0 (in development)
+
+### 22 December 2026
+
+- Fixed the search field, which could not be typed into.
+- Search results now stay above the keyboard and scroll.
+- Onboarding fits in landscape, so the contacts explanation is always readable.
+- Settings labels no longer break mid-word with large text.
+- The search widgets have a shorter label that fits when they are narrow, and the full widget centres its search bar at one row high.
+- The widget picker now shows a preview of the full widget with sample apps.
+
+### 17 December 2026
+
+- Added two widgets: a one-tap icon and a search bar.
+- Onboarding and Settings let you choose which widget to add.
+- New look with a green and blue logo, in light and dark mode.
+
+### 14 December 2026
+
+- Opening search from the Quick Settings tile on a locked phone now works after you unlock.
+
+### 13 December 2026
+
+- First working build: search for apps, app shortcuts, settings pages and optional contacts, with a home screen widget and a Quick Settings tile.
