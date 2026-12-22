@@ -12,6 +12,7 @@ Newest first. shorttap is not on Google Play yet, so these changes are in versio
 
 ### 22 December 2026
 
+- In the free version, the ad can now load with the opening list. Before, an empty gap stayed there until you searched.
 - Fixed the search field, which could not be typed into.
 - Search results now stay above the keyboard and scroll.
 - Onboarding fits in landscape, so the contacts explanation is always readable.
