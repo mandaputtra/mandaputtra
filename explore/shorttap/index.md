@@ -40,7 +40,7 @@ Type a name and add `wa`, `tg`, `sig`, `sms` or `call` to open a chat or start a
 
 Contacts stay on your device and are never passed to ads or billing code. shorttap has no account and no server of its own. The contacts permission is optional, and everything else works without it.
 
-The free version can show one ad through Google AdMob. Premium is a one-time purchase that removes ads.
+The free version can show one ad through Google AdMob. Premium is a one-time purchase that removes ads, turns the logo golden, and lets you style the widgets: colours, transparency, logo, text and which apps they show.
 
 Read the full [privacy policy](/explore/shorttap/privacy/).
 

@@ -6,7 +6,7 @@ description: What shorttap stores on your device, what the ad SDK may collect, a
 
 # shorttap privacy policy
 
-Effective 2026-12-22.
+Effective 2026-12-23.
 
 ## 1. Who we are
 
@@ -28,6 +28,7 @@ shorttap stores the following in private no-backup storage on your device:
 - Query memory: first 12 characters of the normalized text typed before a launch, linked to the launched item; the full typed text is never stored.
 - Captured shortcuts: label, launch link, icon, source app.
 - Settings state: ads snooze end time, onboarding completed flag, whether the ad consent form requires a privacy-options entry.
+- Widget style: the colour, transparency, logo choice and search bar text you set for the widgets, and the names of the apps you choose for them.
 - Premium entitlement: premium flag, SHA-256 hash of the purchase token, last verification time.
 
 All of it stays on the device in no-backup storage, none is sent anywhere by shorttap, none is passed to ads or billing code.
@@ -52,7 +53,7 @@ The ad SDK may collect device identifiers such as the advertising ID, app intera
 
 ## 6. Purchases
 
-Premium is a one-time purchase through Google Play Billing. Premium: no ads, no ad tracking. Google processes the payment and shorttap never sees payment details. shorttap stores a hash of the purchase token on the device. Google Play confirms Premium when the app starts, and Restore purchase in Settings checks it again.
+Premium is a one-time purchase through Google Play Billing. Premium: no ads, no ad tracking, custom widget styles and a golden logo. Google processes the payment and shorttap never sees payment details. shorttap stores a hash of the purchase token on the device. Google Play confirms Premium when the app starts, and Restore purchase in Settings checks it again.
 
 ## 7. What we do not collect
 
