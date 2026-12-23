@@ -10,6 +10,11 @@ Newest first. shorttap is not on Google Play yet, so these changes are in versio
 
 ## 0.1.0 (in development)
 
+### 23 December 2026
+
+- Chat buttons now show the icon of the chat app they open.
+- Settings has a new "Update chat contacts" button that reads your contacts again, for when a chat button is missing.
+
 ### 22 December 2026
 
 - In the free version, the ad can now load with the opening list. Before, an empty gap stayed there until you searched.

@@ -27,7 +27,7 @@ The things you open most rise to the top.
 
 ## Jump into a chat
 
-Type a name and add `wa`, `tg`, `sig`, `sms` or `call` to open a chat or start a call. Chat buttons appear only for apps that are installed.
+Type a name and add `wa`, `tg`, `sig`, `sms` or `call` to open a chat or start a call. Chat buttons appear only for apps that are installed. If one is missing, refresh your contacts in the chat app, then tap **Update chat contacts** in shorttap Settings.
 
 ## Ways to open it
 
