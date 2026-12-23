@@ -12,6 +12,8 @@ Newest first. shorttap is not on Google Play yet, so these changes are in versio
 
 ### 23 December 2026
 
+- Search learns faster: open a result once, and it moves to the top the next time you type the same text. An exact name match still comes first until you have picked another result a few times.
+- Settings now shows Privacy policy at the bottom of the list.
 - Chat buttons now show the icon of the chat app they open.
 - Settings has a new "Update chat contacts" button that reads your contacts again, for when a chat button is missing.
 
