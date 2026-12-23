@@ -15,6 +15,7 @@ Newest first. shorttap is not on Google Play yet, so these changes are in versio
 - New Widget style page: give each widget (icon, search bar and full) its own look, with colour, transparency, logo, search bar text and apps. On Android 12 and later you can also open it by editing a widget on the home screen. Anyone can try it on a preview, and saving needs Premium.
 - With Premium, the shorttap logo turns golden inside the app and on your widgets.
 - New look for the Premium page.
+- The ad now goes away as soon as you return to search with Premium. Before, it stayed until you closed and reopened the search window.
 - The privacy policy now lists the widget style that is stored on your device.
 - Search learns faster: open a result once, and it moves to the top the next time you type the same text. An exact name match still comes first until you have picked another result a few times.
 - Settings now shows Privacy policy at the bottom of the list.
