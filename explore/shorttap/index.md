@@ -23,7 +23,7 @@ It is still in development and is not on Google Play yet. The [changelog](/explo
 - Shortcuts you save yourself
 - Contacts, if you choose to allow them
 
-The things you open most rise to the top.
+The things you open most rise to the top. Touch and hold a result you never want to see to hide it. You can bring it back under **Hidden items** in Settings.
 
 ## Jump into a chat
 

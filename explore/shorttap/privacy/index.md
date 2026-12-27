@@ -6,7 +6,7 @@ description: What shorttap stores on your device, what the ad SDK may collect, a
 
 # shorttap privacy policy
 
-Effective 2026-12-23.
+Effective 2026-12-27.
 
 ## 1. Who we are
 
@@ -27,6 +27,7 @@ shorttap stores the following in private no-backup storage on your device:
 - Chat counters: per contact and chat app, a decayed launch count.
 - Query memory: first 12 characters of the normalized text typed before a launch, linked to the launched item; the full typed text is never stored.
 - Captured shortcuts: label, launch link, icon, source app.
+- Hidden items: identifiers of the apps, shortcuts, Settings pages and contacts you hide from search; for a contact, its lookup key.
 - Settings state: ads snooze end time, onboarding completed flag, whether the ad consent form requires a privacy-options entry.
 - Widget style: the colour, transparency, logo choice and search bar text you set for the widgets, and the names of the apps you choose for them.
 - Premium entitlement: premium flag, SHA-256 hash of the purchase token, last verification time.
@@ -41,7 +42,7 @@ Retention: until you clear the app data or uninstall shorttap. There is no cloud
 
 The contacts permission is optional. shorttap asks for it only after a full-screen explanation that you can decline. It is used to find contacts by name and to open a chat in WhatsApp, Telegram, Signal, SMS or a call. Phone numbers are read only when you tap a chat button and are not stored.
 
-If you decline, contact search is hidden and apps, shortcuts and settings work as before. You can turn contact search on or off at any time: open Settings with the gear icon next to the search field and use the Contacts row, or change the permission in the system app settings. Turning it off removes contact items and their usage history from the index on the next open.
+If you decline, contact search is hidden and apps, shortcuts and settings work as before. You can turn contact search on or off at any time: open Settings with the gear icon next to the search field and use the Contacts row, or change the permission in the system app settings. Turning it off removes contact items and their usage history from the index on the next open. It also forgets which contacts you had hidden.
 
 On Android 14 and later, work contact names may appear if your organization allows it. They can only be called or texted.
 

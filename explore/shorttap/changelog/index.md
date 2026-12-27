@@ -10,6 +10,12 @@ Newest first. shorttap is not on Google Play yet, so these changes are in versio
 
 ## 0.1.0 (in development)
 
+### 27 December 2026
+
+- You can now hide a search result: touch and hold it, then tap Hide. It leaves search, the opening list and the widget's most used apps. Apps you picked for a widget yourself stay there.
+- Settings has a new Hidden items list where you can bring hidden results back.
+- The privacy policy now lists the hidden items that are stored on your device.
+
 ### 23 December 2026
 
 - New Widget style page: give each widget (icon, search bar and full) its own look, with colour, transparency, logo, search bar text and apps. On Android 12 and later you can also open it by editing a widget on the home screen. Anyone can try it on a preview, and saving needs Premium.
