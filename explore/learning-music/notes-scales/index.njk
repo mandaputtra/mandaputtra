@@ -7,23 +7,26 @@ eleventyExcludeFromCollections: true
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title data-i18n-title="lesson.notes-scales.title">Nada dan Tangga Nada</title>
+<meta name="theme-color" content="#120e2e">
 <link rel="stylesheet" href="/css/reset.css">
 <link rel="stylesheet" href="/css/explore-learning-music-lessons.css">
 <script defer src="/js/vendor/tone-15.5.66.js"></script>
 <script defer src="/js/explore-learning-music-shared.js"></script>
 <script defer src="/js/explore-learning-music-audio.js"></script>
+<script defer src="/js/explore-learning-music-stage.js"></script>
 <script defer src="/js/explore-learning-music-lessons.js"></script>
 </head>
 <body data-lesson="notes-scales" data-lang="id" data-ready="false" data-step="1">
 <svg hidden aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
-<symbol id="i-back" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4 7 12l8 8"/><path d="M7 12h13"/></symbol>
-<symbol id="i-try" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M12 11V4.5a1.5 1.5 0 0 1 3 0V11"/><path d="M15 11V6.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7L3 14"/></symbol>
-<symbol id="i-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></symbol>
-<symbol id="i-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.9 6.3.6-4.8 4.2 1.4 6.3L12 16.8 6.4 20l1.4-6.3L3 9.5l6.3-.6z"/></symbol>
-<symbol id="i-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4l13 8-13 8z"/></symbol>
-<symbol id="i-stop" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="5" width="14" height="14"/></symbol>
+<symbol id="i-back" viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h1v2h4v2H4v2H3V6H2V5H1V3h1V2h1z"/></symbol>
+<symbol id="i-try" viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="currentColor" d="M2 0h2v3h3v1h1v3H7v1H3V7H2V6H1V5H0V4h2z"/></symbol>
+<symbol id="i-check" viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="currentColor" d="M0 3h1v1h1v1h1V4h1V3h1V2h1V1h2v2H7v1H6v1H5v1H4v1H2V6H1V5H0z"/></symbol>
+<symbol id="i-star" viewBox="0 0 9 9" shape-rendering="crispEdges"><path fill="currentColor" d="M4 0h1v2h1v1h3v1H8v1H7v2h1v2H6V8H3v1H1V7h1V5H1V4H0V3h3V2h1z"/></symbol>
+<symbol id="i-play" viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="currentColor" d="M2 0h1v1h1v1h1v1h1v2H5v1H4v1H3v1H2z"/></symbol>
+<symbol id="i-speak" viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="currentColor" fill-rule="evenodd" d="M0 0h8v6H4v1H3v1H2V6H0zM1 2h6V1H1zM1 4h4V3H1z"/></symbol>
+<symbol id="i-stop" viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="currentColor" d="M1 1h6v6H1z"/></symbol>
 </svg>
 <header class="lm-head">
 <a class="lm-crumb" href="/explore/learning-music/"><svg aria-hidden="true" focusable="false"><use href="#i-back"/></svg><span data-i18n="lesson.notes-scales.crumb">Buat Lagu</span></a>
@@ -32,56 +35,61 @@ eleventyExcludeFromCollections: true
 <button type="button" data-lang="en" aria-pressed="false">EN</button>
 </div>
 <h1 data-i18n="lesson.notes-scales.title">Nada dan Tangga Nada</h1>
-<p class="lm-indicator" aria-hidden="true">1 / 4</p>
+<p class="lm-indicator" aria-hidden="true"></p>
 </header>
+<div class="lm-stage"><canvas id="stage" height="64" aria-hidden="true"></canvas></div>
 <main>
 <section class="lm-step" data-step="1" aria-labelledby="notes-scales-s1-h2">
-<h2 id="notes-scales-s1-h2" tabindex="-1" data-i18n="lesson.notes-scales.step1.heading">Langkah 1: Satu nada</h2>
+<h2 id="notes-scales-s1-h2" tabindex="-1" data-i18n="lesson.notes-scales.step1.heading">Misi 1: Nada rumah</h2>
 <div class="lm-bubble">
 <img src="/img/learning-music/bird.svg" alt="" width="64" height="64">
-<span data-i18n="lesson.notes-scales.step1.say">Mulai dari satu nada C. Nada ini jadi rumah sebelum kita melangkah. Baris atas berbunyi tinggi, baris bawah berbunyi rendah.</span>
+<span data-i18n="lesson.notes-scales.step1.say">Ini nada C, rumah kita di pelajaran ini. Kotak yang lebih atas bunyinya lebih tinggi.</span>
+<button type="button" class="lm-speak" data-speak data-i18n-aria-label="ui.speak" aria-label="Bacakan" hidden><svg aria-hidden="true" focusable="false"><use href="#i-speak"/></svg></button>
 </div>
+<p class="lm-try" id="notes-scales-try-1"><svg aria-hidden="true" focusable="false"><use href="#i-try"/></svg><span data-i18n="lesson.notes-scales.step1.try">Ketuk C4 di kolom 3, 5, dan 7.</span></p>
 <div class="lm-toy"></div>
-<p class="lm-try" id="notes-scales-try-1"><svg aria-hidden="true" focusable="false"><use href="#i-try"/></svg><span data-i18n="lesson.notes-scales.step1.try">Ketuk kotak C4 di kolom lain, lalu ketuk tombol putar.</span></p>
 <div class="lm-nav">
 <button type="button" data-nav="back" data-i18n="ui.back" disabled>Kembali</button>
 <button type="button" data-nav="next" data-i18n="ui.next">Lanjut</button>
 </div>
 </section>
 <section class="lm-step" data-step="2" aria-labelledby="notes-scales-s2-h2">
-<h2 id="notes-scales-s2-h2" tabindex="-1" data-i18n="lesson.notes-scales.step2.heading">Langkah 2: Empat nada pertama</h2>
+<h2 id="notes-scales-s2-h2" tabindex="-1" data-i18n="lesson.notes-scales.step2.heading">Misi 2: Naik tangga</h2>
 <div class="lm-bubble">
 <img src="/img/learning-music/bird.svg" alt="" width="64" height="64">
-<span data-i18n="lesson.notes-scales.step2.say">C, D, E, dan F membentuk awal tangga nada. Setiap nada satu baris lebih tinggi dari nada sebelumnya.</span>
+<span data-i18n="lesson.notes-scales.step2.say">Nada bisa naik seperti kaki di anak tangga. Setiap langkah bunyinya sedikit lebih tinggi.</span>
+<button type="button" class="lm-speak" data-speak data-i18n-aria-label="ui.speak" aria-label="Bacakan" hidden><svg aria-hidden="true" focusable="false"><use href="#i-speak"/></svg></button>
 </div>
+<p class="lm-try" id="notes-scales-try-2"><svg aria-hidden="true" focusable="false"><use href="#i-try"/></svg><span data-i18n="lesson.notes-scales.step2.try">Ketuk D4, E4, lalu F4 di kolom 2, 3, dan 4.</span></p>
 <div class="lm-toy"></div>
-<p class="lm-try" id="notes-scales-try-2"><svg aria-hidden="true" focusable="false"><use href="#i-try"/></svg><span data-i18n="lesson.notes-scales.step2.try">Isi kolom 5 sampai 8 dengan nada yang terus naik.</span></p>
 <div class="lm-nav">
 <button type="button" data-nav="back" data-i18n="ui.back">Kembali</button>
 <button type="button" data-nav="next" data-i18n="ui.next">Lanjut</button>
 </div>
 </section>
 <section class="lm-step" data-step="3" aria-labelledby="notes-scales-s3-h2">
-<h2 id="notes-scales-s3-h2" tabindex="-1" data-i18n="lesson.notes-scales.step3.heading">Langkah 3: Tujuh nada</h2>
+<h2 id="notes-scales-s3-h2" tabindex="-1" data-i18n="lesson.notes-scales.step3.heading">Misi 3: Tujuh nada</h2>
 <div class="lm-bubble">
 <img src="/img/learning-music/bird.svg" alt="" width="64" height="64">
-<span data-i18n="lesson.notes-scales.step3.say">Tambahkan G, A, dan B. Tujuh nada kini naik seperti anak tangga.</span>
+<span data-i18n="lesson.notes-scales.step3.say">Tangga ini punya tujuh nada, dan tiap nada punya warna sendiri. Kita sudah punya empat.</span>
+<button type="button" class="lm-speak" data-speak data-i18n-aria-label="ui.speak" aria-label="Bacakan" hidden><svg aria-hidden="true" focusable="false"><use href="#i-speak"/></svg></button>
 </div>
+<p class="lm-try" id="notes-scales-try-3"><svg aria-hidden="true" focusable="false"><use href="#i-try"/></svg><span data-i18n="lesson.notes-scales.step3.try">Sambung dengan G4, A4, dan B4.</span></p>
 <div class="lm-toy"></div>
-<p class="lm-try" id="notes-scales-try-3"><svg aria-hidden="true" focusable="false"><use href="#i-try"/></svg><span data-i18n="lesson.notes-scales.step3.try">Isi kolom terakhir dengan C5, lalu ketuk tombol putar.</span></p>
 <div class="lm-nav">
 <button type="button" data-nav="back" data-i18n="ui.back">Kembali</button>
 <button type="button" data-nav="next" data-i18n="ui.next">Lanjut</button>
 </div>
 </section>
 <section class="lm-step" data-step="4" aria-labelledby="notes-scales-s4-h2">
-<h2 id="notes-scales-s4-h2" tabindex="-1" data-i18n="lesson.notes-scales.step4.heading">Langkah 4: Tangga nada penuh</h2>
+<h2 id="notes-scales-s4-h2" tabindex="-1" data-i18n="lesson.notes-scales.step4.heading">Misi 4: Sampai di puncak</h2>
 <div class="lm-bubble">
 <img src="/img/learning-music/bird.svg" alt="" width="64" height="64">
-<span data-i18n="lesson.notes-scales.step4.say">Satu nada lagi melengkapi tangga nada: delapan nada dari C sampai C.</span>
+<span data-i18n="lesson.notes-scales.step4.say">Sesudah B, kita bertemu C lagi. Namanya sama, bunyinya lebih tinggi.</span>
+<button type="button" class="lm-speak" data-speak data-i18n-aria-label="ui.speak" aria-label="Bacakan" hidden><svg aria-hidden="true" focusable="false"><use href="#i-speak"/></svg></button>
 </div>
+<p class="lm-try" id="notes-scales-try-4"><svg aria-hidden="true" focusable="false"><use href="#i-try"/></svg><span data-i18n="lesson.notes-scales.step4.try">Satu anak tangga hilang di kolom 7. Isi dengan B4.</span></p>
 <div class="lm-toy"></div>
-<p class="lm-try" id="notes-scales-try-4"><svg aria-hidden="true" focusable="false"><use href="#i-try"/></svg><span data-i18n="lesson.notes-scales.step4.try">Isi kolom 7 dengan B4, lalu dengarkan nadanya naik dari C4 sampai C5.</span></p>
 <div class="lm-nav">
 <button type="button" data-nav="back" data-i18n="ui.back">Kembali</button>
 <a data-nav="next" href="/explore/learning-music/" data-i18n="ui.next">Lanjut</a>
@@ -90,6 +98,7 @@ eleventyExcludeFromCollections: true
 <section class="lm-complete" hidden>
 <p class="lm-done" data-i18n="ui.done">Selesai</p>
 <span class="lm-star" data-star="0"><svg aria-hidden="true" focusable="false"><use href="#i-star"/></svg><span data-i18n="ui.star">Bintang</span></span>
+<p class="lm-gift"><span data-i18n="ui.gift">Hiasan baru untuk panggungmu:</span> <strong data-i18n="home.gift.notes-scales">Pelangi tujuh nada</strong></p>
 <a class="lm-cta" href="/explore/learning-music/" data-i18n="ui.cta.song">Buat lagumu sendiri</a>
 </section>
 <p class="lm-silent" hidden data-i18n="ui.silent">Tidak ada suara</p>

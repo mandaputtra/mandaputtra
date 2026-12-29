@@ -28,6 +28,16 @@
   const REVERB_SECONDS = 3;
   const REVERB_PREDELAY = 0.02;
   
+  // Firefox has no cancelAndHoldAtTime, and Tone calls it when a note is retriggered, so
+  // every repeated drum, bass or melody note would throw. Tone writes the held value
+  // itself right after the call, so dropping the later events is all that is missing.
+  const NATIVE_HOLD = typeof AudioParam === "function" && "cancelAndHoldAtTime" in AudioParam.prototype;
+  if (!NATIVE_HOLD && typeof AudioParam === "function") {
+    AudioParam.prototype.cancelAndHoldAtTime = function (time) {
+      return this.cancelScheduledValues(time + 1e-6);
+    };
+  }
+
   const DRUM_LANES = ["kick", "snare", "clap", "hat", "openhat"];
   const DRUM_VELOCITY = { X: 1, x: 0.75, o: 0.35 };
   const DRUM_DURATION = { kick: 0.3, snare: 0.15, clap: 0.12, hat: 0.03, openhat: 0.2 };
@@ -217,25 +227,23 @@
       ? new Tone.Compressor({ threshold: -18, ratio: 3, attack: 0.01, release: 0.2 })
       : new Tone.Compressor({ threshold: -6, ratio: 20, knee: 0, attack: 0.003, release: 0.1 });
     const master = new Tone.Gain(cap);
-    let shaper = null;
+    const shaper = new Tone.WaveShaper(shaperCurve(), SHAPER_POINTS);
+    shaper.oversample = "none";
     glue.connect(master);
-    if (isHome) {
-      master.connect(context.destination);
-    } else {
-      shaper = new Tone.WaveShaper(shaperCurve(), SHAPER_POINTS);
-      shaper.oversample = "none";
-      master.connect(shaper);
-      shaper.connect(context.destination);
-    }
+    master.connect(shaper);
+    shaper.connect(context.destination);
     return { profile: isHome ? "home" : "lesson", cap, glue, master, shaper };
   }
 
-  function buildVoices(destination) {
+  // effects: another set of voices whose reverb and echo to share.
+  function buildVoices(destination, effects) {
     const Tone = tone();
     const sampleRate = Tone.getContext().sampleRate;
-    const reverb = new Tone.Convolver({ buffer: impulseBuffer(sampleRate), wet: 1 }).connect(destination);
-    const echo = new Tone.FeedbackDelay({ delayTime: STEP * 3, feedback: 0.35, wet: 1 });
-    echo.chain(new Tone.Filter(2500, "lowpass"), destination);
+    const reverb = effects
+      ? effects.reverb
+      : new Tone.Convolver({ buffer: impulseBuffer(sampleRate), wet: 1 }).connect(destination);
+    const echo = effects ? effects.echo : new Tone.FeedbackDelay({ delayTime: STEP * 3, feedback: 0.35, wet: 1 });
+    if (!effects) echo.chain(new Tone.Filter(2500, "lowpass"), destination);
     const wire = function (node, verb, delay) {
       node.connect(destination);
       if (verb) node.connect(new Tone.Gain(verb).connect(reverb));
@@ -734,6 +742,7 @@
     let ctx = null;
     let graph = null;
     let voices = null;
+    let tapVoices = null;
     let timer = null;
     let settleTimer = null;
     let pendingPromise = null;
@@ -777,6 +786,12 @@
       return Math.max(0, ctx.currentTime - latency());
     }
 
+    // For sounds that answer a tap. immediate() is what the ear hears now, which lies in the
+    // past of the audio clock, and nothing can start there.
+    function now() {
+      return ctx === null ? 0 : ctx.currentTime;
+    }
+
     function clearSettle() {
       if (settleTimer === null) return;
       window.clearTimeout(settleTimer);
@@ -792,7 +807,7 @@
     }
 
     function anchorParam(param, at) {
-      if (typeof param.cancelAndHoldAtTime === "function") {
+      if (NATIVE_HOLD) {
         param.cancelAndHoldAtTime(at);
       } else {
         param.cancelScheduledValues(at);
@@ -827,7 +842,7 @@
       emit("noAudio");
       if (ctx !== null) {
         try {
-          ctx.onstatechange = null;
+          ctx.removeEventListener("statechange", onContextStateChange);
         } catch (error) { void error; }
       }
       resolveUnlock(false);
@@ -882,6 +897,8 @@
 
     function ensureContext() {
       if (ctx !== null) return true;
+      // iOS mutes Web Audio with the ring switch unless the page asks for playback.
+      if (typeof navigator !== "undefined" && navigator.audioSession) navigator.audioSession.type = "playback";
       const Ctor = audioContextCtor();
       if (typeof Ctor !== "function") return false;
       try {
@@ -903,14 +920,19 @@
         Tone.setContext(ctx);
         graph = buildProfileGraph(profile, ctx);
         voices = buildVoices(graph.glue);
+        // A tap sounds now, ahead of notes that are already scheduled. Single-note voices
+        // cannot go back in time, so taps get their own.
+        tapVoices = buildVoices(graph.glue, voices);
       } catch {
         ctx = null;
         graph = null;
         voices = null;
+        tapVoices = null;
         return false;
       }
       try {
-        ctx.onstatechange = onContextStateChange;
+        // Not ctx.onstatechange: Tone owns that slot and starts its voices from it.
+        ctx.addEventListener("statechange", onContextStateChange);
       } catch (error) { void error; }
       if (muted) writeMaster(0);
       return true;
@@ -1123,7 +1145,7 @@
       }
       if (ctx !== null) {
         try {
-          ctx.onstatechange = null;
+          ctx.removeEventListener("statechange", onContextStateChange);
         } catch (error) { void error; }
         try {
           Promise.resolve(ctx.close()).catch(function () {});
@@ -1134,6 +1156,7 @@
       ctx = null;
       graph = null;
       voices = null;
+      tapVoices = null;
     }
 
     if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
@@ -1153,12 +1176,18 @@
       dispose,
       position,
       immediate,
+      now,
       timing,
       drum,
       note,
       chord,
       releaseAll,
     };
+    Object.defineProperty(engine, "tap", {
+      get: function () {
+        return tapVoices;
+      },
+    });
     Object.defineProperty(engine, "state", {
       get: function () {
         return state;

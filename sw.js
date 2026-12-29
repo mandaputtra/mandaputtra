@@ -1,4 +1,4 @@
-const CACHE = "lm-v1";
+const CACHE = "lm-v3";
 const PRECACHE = [
   "/explore/learning-music/",
   "/explore/learning-music/beats/",
@@ -10,12 +10,14 @@ const PRECACHE = [
   "/js/vendor/tone-15.5.66.js",
   "/js/explore-learning-music-shared.js",
   "/js/explore-learning-music-audio.js",
+  "/js/explore-learning-music-stage.js",
   "/js/explore-learning-music.js",
   "/js/explore-learning-music-lessons.js",
   "/css/reset.css",
   "/css/explore-learning-music.css",
   "/css/explore-learning-music-lessons.css",
   "/img/learning-music/bird.svg",
+  "/fonts/PressStart2P-latin.woff2",
 ];
 
 const PRECACHE_PATHS = new Set(PRECACHE);
@@ -66,6 +68,15 @@ self.addEventListener("fetch", function (event) {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   if (!PRECACHE_PATHS.has(url.pathname)) return;
+  // The versioned audio library and the font never change: skip the network.
+  if (/^\/(js\/vendor|fonts)\//.test(url.pathname)) {
+    event.respondWith(
+      caches.match(request).then(function (hit) {
+        return hit || fetch(request);
+      })
+    );
+    return;
+  }
   event.respondWith(
     fetch(request)
       .then(function (response) {

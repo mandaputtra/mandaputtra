@@ -72,6 +72,7 @@ const EXPECTED_PATHS = [
   ...LESSON_ORDER.map((slug) => `explore/learning-music/${slug}/index.njk`),
   "js/explore-learning-music-shared.js",
   "js/explore-learning-music-audio.js",
+  "js/explore-learning-music-stage.js",
   "js/explore-learning-music-lessons.js",
   "js/explore-learning-music.js",
   "css/explore-learning-music.css",
@@ -107,12 +108,14 @@ const PRECACHE_URLS = [
   "/js/vendor/tone-15.5.66.js",
   "/js/explore-learning-music-shared.js",
   "/js/explore-learning-music-audio.js",
+  "/js/explore-learning-music-stage.js",
   "/js/explore-learning-music.js",
   "/js/explore-learning-music-lessons.js",
   "/css/reset.css",
   "/css/explore-learning-music.css",
   "/css/explore-learning-music-lessons.css",
   "/img/learning-music/bird.svg",
+  "/fonts/PressStart2P-latin.woff2",
 ];
 
 const FLAT_KEYS = [
@@ -168,6 +171,14 @@ const GOAL_SHAPES = {
   keys: { type: "slots-equal", field: "slots", length: 8 },
   chords: { type: "progression-equal", field: "progression", length: 4 },
   arrange: { type: "blocks-equal", field: "blocks", length: 4 },
+};
+
+// Missions without one fixed answer: listen to the loop, pick your own notes, wake a layer.
+const OPEN_GOALS = {
+  "chords/1": "listen",
+  "melodies/1": "slots-filled",
+  "melodies/2": "slots-filled",
+  "song-structure/1": "layers-on",
 };
 
 const FORBIDDEN_FIELDS = [
@@ -703,9 +714,8 @@ function checkData(context) {
       if (step.copy !== `lesson.${slug}.step${number}`) {
         report("data.step.shape", slug, step.copy, `lesson.${slug}.step${number}`, "step copy key is not slug-shaped");
       }
-      if (number < 4 && step.goal !== null) report("data.step.shape", slug, "goal present", "goal null", "goal exists before the final step");
-      if (number === 4 && (step.goal === null || typeof step.goal !== "object")) {
-        report("data.step.shape", slug, "goal absent", "goal object", "final step needs a goal");
+      if (step.goal === null || typeof step.goal !== "object") {
+        report("data.step.shape", slug, "goal absent", "goal object", "every mission needs a goal");
       }
       if (step.finale !== (number === 4)) report("data.step.shape", slug, step.finale, number === 4, "finale flag does not mark the final step");
       if (step.toy !== TOY_BY_FAMILY[step.family]) {
@@ -861,10 +871,16 @@ function validateStep(step, number, slug, report) {
       if (typeof value !== "boolean") report("data.arrange.shape", slug, `${layer}:${String(value)}`, "boolean", "arrange layer flag is not boolean");
     }
   }
-  if (number === 4) validateGoal(step, slug, report);
+  validateGoal(step, number, slug, report);
 }
 
-function validateGoal(step, slug, report) {
+function validateGoal(step, number, slug, report) {
+  const open = OPEN_GOALS[`${slug}/${number}`];
+  if (open !== undefined) {
+    const type = step.goal === null || step.goal === undefined ? "absent" : step.goal.type;
+    if (type !== open) report("data.goal.shape", slug, type, open, "goal type is not the documented one for this mission");
+    return;
+  }
   const shape = GOAL_SHAPES[step.family];
   const goal = step.goal;
   if (goal === null || typeof goal !== "object" || shape === undefined) return;
@@ -874,7 +890,7 @@ function validateGoal(step, slug, report) {
     report("data.goal.shape", slug, Array.isArray(values) ? values.length : "missing", shape.length, "goal length does not match the family");
     return;
   }
-  if (step.family === "keys" && values.some((note) => !KEY_NOTES.includes(note))) {
+  if (step.family === "keys" && values.some((note) => note !== null && !KEY_NOTES.includes(note))) {
     report("data.goal.shape", slug, values.join(","), "notes from C4 to C5", "goal slot is not a playable note");
   }
   if (step.family === "chords" && values.some((chord) => !CHORD_IDS.includes(chord))) {
@@ -890,7 +906,7 @@ function validateGoal(step, slug, report) {
     report("data.goal.shape", slug, values.join(","), "four block ids", "goal block is not a documented block");
   }
   const payload = step.payload;
-  if (step.family === "arrange") {
+  if (step.family === "arrange" && number === 4) {
     const payloadBlocks = Array.isArray(payload.blocks) ? payload.blocks : [];
     const sortedGoal = values.slice().sort().join(",");
     const sortedPayload = payloadBlocks.slice().sort().join(",");
@@ -904,7 +920,7 @@ function validateGoal(step, slug, report) {
       report("data.goal.preload", slug, values.join(","), "a goal that differs from the preload", "drum preload already satisfies its goal");
     }
   } else {
-    const payloadValues = step.family === "bass" ? payload.cells : step.family === "keys" ? payload.slots : payload.progression;
+    const payloadValues = step.family === "bass" ? payload.cells : step.family === "keys" ? payload.slots : step.family === "arrange" ? payload.blocks : payload.progression;
     if (Array.isArray(payloadValues) && payloadValues.join(",") === values.join(",")) {
       report("data.goal.preload", slug, values.join(","), "a goal that differs from the preload", "preload already satisfies its goal");
     }
@@ -943,7 +959,7 @@ function checkCopy(context) {
 
   for (const language of ["id", "en"]) {
     const leaves = leafPaths(text[language]);
-    if (leaves.length !== 140) find("copy.leaves.count", `${language}:${leaves.length}`, "140", "leaf count is not 140 per language", language);
+    if (leaves.length !== 171) find("copy.leaves.count", `${language}:${leaves.length}`, "171", "leaf count is not 171 per language", language);
   }
 
   const idPaths = leafPaths(text.id);
@@ -1100,10 +1116,11 @@ function checkManifest(context) {
       "/js/vendor/tone-15.5.66.js",
       "/js/explore-learning-music-shared.js",
       "/js/explore-learning-music-audio.js",
+      "/js/explore-learning-music-stage.js",
       pageScript,
     ];
     if (sources.join(",") !== expectedSources.join(",")) {
-      report("manifest.script.order", document.path, lineOf(text, "<script"), sources.join(","), expectedSources.join(","), "scripts are not vendor, shared, audio, page in that order");
+      report("manifest.script.order", document.path, lineOf(text, "<script"), sources.join(","), expectedSources.join(","), "scripts are not vendor, shared, audio, stage, page in that order");
     }
     for (const script of scripts) {
       if (attrValue(script.attributes, "src") === null && script.body.trim() !== "") {
@@ -1204,7 +1221,7 @@ function checkManifest(context) {
     }
 
     const externalAnchors = [...observable.matchAll(/<a\b[^>]*href="(https?:\/\/[^"]*)"/gi)];
-    const expectedAnchors = document.slug === null ? 1 : 2;
+    const expectedAnchors = document.slug === null ? 3 : 2;
     if (externalAnchors.length !== expectedAnchors) {
       report("manifest.asset.selfhost", document.path, 1, externalAnchors.length, expectedAnchors, "outbound anchor count is not the documented count");
     }
@@ -1227,7 +1244,7 @@ function checkManifest(context) {
   } else {
     const text = worker.text;
     const facts = [
-      [/const CACHE = "lm-v1"/, "cache name lm-v1"],
+      [/const CACHE = "lm-v3"/, "cache name lm-v3"],
       [/addEventListener\(\s*"install"/, "install handler"],
       [/addEventListener\(\s*"activate"/, "activate handler"],
       [/addEventListener\(\s*"fetch"/, "fetch handler"],
@@ -1262,7 +1279,7 @@ function checkManifest(context) {
       voids.push({ check: "manifest", message: `sw.js: ${precache.error}` });
     } else {
       const urls = precache.scope.PRECACHE;
-      if (urls.length !== 16) report("manifest.precache", "sw.js", 1, urls.length, 16, "precache list is not sixteen URLs");
+      if (urls.length !== PRECACHE_URLS.length) report("manifest.precache", "sw.js", 1, urls.length, PRECACHE_URLS.length, "precache list has the wrong number of URLs");
       const expectedList = PRECACHE_URLS.join(",");
       if (urls.join(",") !== expectedList) {
         report("manifest.precache", "sw.js", lineOf(worker.text, "PRECACHE"), urls.join(","), expectedList, "precache list is not the documented order");

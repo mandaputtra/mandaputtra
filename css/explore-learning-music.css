@@ -1,8 +1,14 @@
+@font-face {
+  font-family: "Press Start 2P";
+  src: url("/fonts/PressStart2P-latin.woff2") format("woff2");
+  font-display: swap;
+}
+
 :root {
-  --bg: #111111;
+  --bg: #120e2e;
   --fg: #e8e8e8;
-  --muted: #b8b8b8;
-  --off: #1a1a1a;
+  --muted: #b9b3dc;
+  --off: #1f1947;
   --ink: #111111;
   --ring: #ffffff;
   --t0: #ff7a59;
@@ -12,8 +18,11 @@
   --gap: 6px;
   --side: min(100vw - 40px, 520px);
   --pad: max(44px, (var(--side) - 3 * var(--gap)) / 4);
-  --radius: 12px;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --pixel: "Press Start 2P", ui-monospace, monospace;
+  /* 8-bit bevel: light top left, dark bottom right. */
+  --bevel: inset 4px 4px 0 rgb(255 255 255 / .22), inset -4px -4px 0 rgb(0 0 0 / .32);
+  --bevel-in: inset 4px 4px 0 rgb(0 0 0 / .32), inset -4px -4px 0 rgb(255 255 255 / .22);
+  font-family: ui-monospace, "SF Mono", "Roboto Mono", Menlo, Consolas, monospace;
 }
 
 .t-0 { --c: var(--t0); }
@@ -36,7 +45,7 @@ body {
   background: var(--bg);
   color: var(--fg);
   margin: 0;
-  padding: 0 20px 40px;
+  padding: 0 max(20px, env(safe-area-inset-right)) max(40px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
 }
 
 main {
@@ -45,23 +54,51 @@ main {
 }
 
 h1 {
-  font-size: 2rem;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
-  margin: 20px 0 12px;
+  font: 1.5rem/1.3 var(--pixel);
+  color: var(--t1);
+  text-shadow: 3px 3px 0 #e0457b;
+  margin: 16px 0 12px;
 }
 
 .alm-intro,
 #hint-tap,
 #hint-noaudio {
-  font-size: 1.125rem;
+  font-size: 1rem;
   line-height: 1.45;
   margin: 0 0 4px;
 }
 
 #hint-tap {
+  margin: 20px 0 0;
   color: var(--muted);
-  margin-bottom: 24px;
+}
+
+.alm-say {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.lm-speak {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: var(--t2);
+  box-shadow: var(--bevel);
+  color: var(--ink);
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.lm-speak svg {
+  width: 24px;
+  height: 24px;
 }
 
 #hint-silent,
@@ -103,13 +140,12 @@ button { font-size: 1.125rem; }
 }
 
 .lang button {
-  min-width: 44px;
+  min-width: 48px;
   min-height: 44px;
+  font: .75rem/1 var(--pixel);
   background: transparent;
   color: var(--muted);
   border: 2px solid var(--muted);
-  border-radius: var(--radius);
-  font-weight: 700;
   cursor: pointer;
 }
 
@@ -151,8 +187,10 @@ button { font-size: 1.125rem; }
   }
 }
 
-.clip:active {
-  transform: scale(.96);
+.clip:active,
+.is-playing,
+.is-pending-off {
+  box-shadow: var(--bevel-in);
 }
 
 .grid {
@@ -164,7 +202,37 @@ button { font-size: 1.125rem; }
   justify-content: center;
 }
 
-/* Pads after Ableton Learning Music: flat tiles, tinted when idle, full colour when playing. */
+.stage {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 8px;
+  background: #0d0b24;
+  box-shadow: 0 0 0 4px #3a2f7a;
+}
+
+#stage {
+  display: block;
+  margin: 0 auto;
+  aspect-ratio: auto;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+}
+
+#party {
+  position: absolute;
+  inset: 5% 0 auto;
+  margin: 0;
+  color: var(--t1);
+  font: clamp(.875rem, 5vw, 1.5rem)/1.3 var(--pixel);
+  text-align: center;
+  text-shadow: 3px 3px 0 #e0457b;
+  pointer-events: none;
+}
+
+/* Pads after Ableton Learning Music: tinted when idle, full colour when playing. */
 .col-head {
   display: flex;
   flex-direction: column;
@@ -172,11 +240,9 @@ button { font-size: 1.125rem; }
   justify-content: center;
   gap: 4px;
   padding: 8px 4px;
-  border-radius: 4px;
-  background: #2a2a2a;
+  background: #2a2358;
   color: var(--c);
-  font-size: .875rem;
-  font-weight: 600;
+  font: clamp(.5rem, 2.4vw, .6875rem)/1.4 var(--pixel);
 }
 
 .col-head span {
@@ -200,28 +266,29 @@ button { font-size: 1.125rem; }
   padding: 0;
   overflow: hidden;
   border: 3px solid transparent;
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--c) 22%, #1f1f1f);
+  background: #2a2358;
+  background: color-mix(in srgb, var(--c) 26%, #1d1747);
   color: var(--c);
   box-sizing: border-box;
+  box-shadow: var(--bevel);
   cursor: pointer;
 }
 
+/* Each pad draws the notes of its bar, so no two pads look the same. */
 .clip .icon {
-  width: 45%;
-  height: 45%;
+  width: 74%;
+  height: 58%;
   fill: currentColor;
 }
 
 .progress {
   position: absolute;
-  left: 0;
-  bottom: 0;
-  height: 6px;
-  width: 0;
-  background: var(--ink);
+  inset: 8% auto 8% 0;
+  width: 4%;
+  background: #fff;
   display: none;
 }
+
 
 .is-playing {
   background: var(--c);
@@ -231,6 +298,60 @@ button { font-size: 1.125rem; }
 .is-playing .progress,
 .is-pending-off .progress {
   display: block;
+}
+
+/* Jam keys: every note fits every chord of the song. */
+#jam {
+  margin-top: 24px;
+}
+
+.jam-title {
+  margin: 0 0 12px;
+  color: var(--t3);
+  font: .75rem/1.5 var(--pixel);
+}
+
+.jam-hint {
+  margin: 10px 0 0;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+#jam-keys {
+  display: flex;
+  gap: var(--gap);
+}
+
+.jam-key {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 96px;
+  padding: 0 0 12px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  border: 0;
+  background: var(--n);
+  box-shadow: var(--bevel);
+  color: var(--ink);
+  font: 1rem/1 var(--pixel);
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+}
+
+.jam-key[data-note^="C"] { --n: #ff6b6b; }
+.jam-key[data-note^="D"] { --n: #ff9f43; }
+.jam-key[data-note^="E"] { --n: #ffd93d; }
+.jam-key[data-note^="G"] { --n: #2ec4a6; }
+.jam-key[data-note^="A"] { --n: #a78bfa; }
+
+.jam-key.is-hit,
+.jam-key:active {
+  box-shadow: var(--bevel-in);
+  filter: brightness(1.2);
 }
 
 .is-pending-on {
@@ -248,7 +369,6 @@ button { font-size: 1.125rem; }
   position: absolute;
   inset: 3px;
   border: 3px dashed var(--ink);
-  border-radius: 2px;
   pointer-events: none;
 }
 
@@ -262,6 +382,10 @@ button { font-size: 1.125rem; }
 #session.paused .clip.is-pending-off {
   border-style: dotted;
   border-color: var(--ink);
+}
+
+#session.asleep .clip[data-t="0"][data-c="1"] {
+  border-color: #fff;
 }
 
 #session.paused .progress {
@@ -287,11 +411,11 @@ button { font-size: 1.125rem; }
   min-height: 48px;
   min-width: 120px;
   padding: 8px 20px;
-  background: #e8e8e8;
-  color: #111;
+  background: var(--fg);
+  color: var(--ink);
   border: 0;
-  border-radius: var(--radius);
-  font-weight: 700;
+  box-shadow: var(--bevel);
+  font: .75rem/1.4 var(--pixel);
   cursor: pointer;
 }
 
@@ -302,14 +426,64 @@ button { font-size: 1.125rem; }
   background: var(--bg);
   color: #fff;
   border: 3px solid #fff;
-  border-radius: var(--radius);
-  font-weight: 700;
+  font: .75rem/1.4 var(--pixel);
+}
+
+#quotes {
+  margin-top: 40px;
+  padding: 16px;
+  background: var(--off);
+  box-shadow: 0 0 0 4px #3a2f7a;
+}
+
+.quote-title {
+  margin-bottom: 14px;
+  color: var(--t2);
+  font: .6875rem/1.6 var(--pixel);
+}
+
+#quote-text {
+  min-height: 7.5em;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+.untyped {
+  color: transparent;
+}
+
+#quotes a {
+  display: inline-block;
+  padding: 10px 0;
+  color: var(--muted);
+  font-size: .9375rem;
+  line-height: 1.5;
+  text-underline-offset: 3px;
+}
+
+#quote-next {
+  display: block;
+  min-height: 48px;
+  margin: 6px 0;
+  padding: 8px 16px;
+  border: 0;
+  background: var(--t2);
+  box-shadow: var(--bevel);
+  color: var(--ink);
+  font: .6875rem/1.4 var(--pixel);
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+#stop:active,
+#quote-next:active {
+  box-shadow: var(--bevel-in);
 }
 
 footer#about {
   margin-top: 40px;
   padding-top: 24px;
-  border-top: 1px solid #333;
+  border-top: 4px dotted #3a2f7a;
 }
 
 footer#about p {
@@ -340,6 +514,19 @@ footer#about p {
     to { opacity: .3; }
   }
 
+  @keyframes alm-pop {
+    50% { transform: translateY(-6px); }
+  }
+
+  /* Nobody plays yet: one pad waves at you. */
+  #session.asleep .clip[data-t="0"][data-c="1"] {
+    animation: alm-pop .8s steps(4) infinite;
+  }
+
+  #party {
+    animation: alm-pop .5s steps(2) infinite;
+  }
+
   .is-pending-on {
     animation: alm-fade-in .5s ease-in-out infinite alternate;
   }
@@ -366,14 +553,34 @@ footer#about p {
     grid-template-columns: auto 128px;
     grid-template-rows: auto;
     grid-template-areas:
-      "grid controls";
+      "grid controls"
+      "jam jam";
     column-gap: 24px;
     row-gap: 0;
+  }
+
+  .col-head {
+    padding: 2px;
+    font-size: .5rem;
+  }
+
+  .col-head .icon {
+    display: none;
+  }
+
+  #stop {
+    min-width: 0;
+    padding: 8px;
+    font-size: .625rem;
   }
 
   .grid {
     grid-area: grid;
     grid-template-rows: var(--head) repeat(4, var(--pad));
+  }
+
+  #jam {
+    grid-area: jam;
   }
 
   .controls {
@@ -382,6 +589,24 @@ footer#about p {
     flex-direction: column;
     gap: 12px;
     margin-top: 0;
+  }
+}
+
+/* Wide phones held sideways: band on the left, pads on the right. */
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 700px) {
+  main,
+  .topbar {
+    max-width: 740px;
+  }
+
+  .stage {
+    float: left;
+    width: 236px;
+    margin: 4px 20px 0 4px;
+  }
+
+  #hint-silent {
+    clear: both;
   }
 }
 
@@ -419,8 +644,31 @@ footer#about p {
 }
 
 #lm-lessons h2 {
+  margin: 0 0 8px;
+  font: .9375rem/1.5 var(--pixel);
+}
+
+.lm-lessons-hint {
   margin: 0 0 16px;
-  font-size: 1.25rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.lm-lesson-gift {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: .875rem;
+  font-weight: 400;
+}
+
+[data-star="1"] .lm-lesson-gift {
+  color: var(--t1);
+}
+
+/* The next lesson to play. */
+.lm-lesson[data-next] .lm-lesson-link {
+  outline: 4px solid var(--t1);
 }
 
 .lm-lesson-list {
@@ -447,9 +695,9 @@ footer#about p {
   min-block-size: 56px;
   padding: 12px 14px;
   box-sizing: border-box;
-  border: 2px solid #2c2c2c;
-  border-radius: var(--radius);
+  border: 0;
   background: var(--off);
+  box-shadow: var(--bevel);
   color: var(--fg);
   font-weight: 600;
   text-decoration: none;
@@ -458,12 +706,8 @@ footer#about p {
 
 @media (hover: hover) {
   .lm-lesson-link:hover {
-    border-color: #555;
+    background: #2a2358;
   }
-}
-
-[data-done="1"] .lm-lesson-link {
-  border-color: #3f3f3f;
 }
 
 .lm-lesson-icon {

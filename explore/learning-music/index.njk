@@ -6,13 +6,15 @@ title: Make a Song
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title data-i18n-title="title">Buat Lagu / Make a Song</title>
+<meta name="theme-color" content="#120e2e">
 <link rel="stylesheet" href="/css/reset.css">
 <link rel="stylesheet" href="/css/explore-learning-music.css">
 <script defer src="/js/vendor/tone-15.5.66.js"></script>
 <script defer src="/js/explore-learning-music-shared.js"></script>
 <script defer src="/js/explore-learning-music-audio.js"></script>
+<script defer src="/js/explore-learning-music-stage.js"></script>
 <script defer src="/js/explore-learning-music.js"></script>
 </head>
 <body>
@@ -25,9 +27,12 @@ title: Make a Song
 </header>
 <main id="alm">
 <h1 data-i18n="title">Buat Lagu</h1>
-<p class="alm-intro" data-i18n="intro">Pilih satu kotak di setiap kolom.</p>
-<p id="hint-tap" data-i18n="tap">Ketuk kotak untuk memulai. Ketuk lagi untuk berhenti.</p>
+<div class="alm-say">
+<p class="alm-intro" data-i18n="intro">Band-nya masih tidur. Ketuk kotak untuk membangunkan pemainnya.</p>
+<button type="button" class="lm-speak" data-speak=".alm-intro, #hint-tap" data-i18n-aria-label="ui.speak" aria-label="Bacakan" hidden><svg aria-hidden="true" focusable="false"><use href="#i-speak"/></svg></button>
+</div>
 <p id="hint-noaudio" data-i18n="noAudio" hidden>Browser ini tidak bisa memutar suara.</p>
+<div class="stage"><canvas id="stage" height="64" aria-hidden="true"></canvas><p id="party" data-i18n="party.full" aria-hidden="true" hidden>Band lengkap!</p></div>
 <section id="session" role="group" aria-label="Lagu kamu" data-i18n-aria-label="song">
 <div class="grid">
 <div class="col-head t-0" aria-hidden="true"><svg class="icon"><use href="#i-circle"/></svg><span data-i18n="track0">Drum</span></div>
@@ -55,15 +60,29 @@ title: Make a Song
 <button type="button" id="stop"><svg class="icon" aria-hidden="true"><use href="#i-stop"/></svg><span data-i18n="stop">Berhenti</span></button>
 <button type="button" id="resume" data-i18n="resume" hidden>Ketuk untuk lanjut bermain</button>
 </div>
+<div id="jam">
+<p class="jam-title" id="jam-title" data-i18n="jam.title">Main bareng band</p>
+<div id="jam-keys" role="group" aria-labelledby="jam-title">
+<button type="button" class="jam-key" data-note="C5">C</button>
+<button type="button" class="jam-key" data-note="D5">D</button>
+<button type="button" class="jam-key" data-note="E5">E</button>
+<button type="button" class="jam-key" data-note="G5">G</button>
+<button type="button" class="jam-key" data-note="A5">A</button>
+<button type="button" class="jam-key" data-note="C6">C</button>
+</div>
+<p class="jam-hint" data-i18n="jam.hint">Ketuk nada apa saja saat band bermain. Semuanya cocok.</p>
+</div>
 </section>
+<p id="hint-tap" data-i18n="tap">Satu kotak per kolom, ketuk lagi untuk berhenti. Ketuk pemain untuk ganti polanya.</p>
 <p id="hint-silent" data-i18n="silent">Tidak ada suara? Minta orang dewasa memeriksa suaranya.</p>
 <section id="lm-lessons" aria-labelledby="lm-lessons-title">
-<h2 id="lm-lessons-title" data-i18n="home.lessons.title">Enam pelajaran</h2>
+<h2 id="lm-lessons-title" data-i18n="home.lessons.title">Hias panggungmu</h2>
+<p class="lm-lessons-hint" data-i18n="home.lessons.hint">Selesaikan satu pelajaran untuk mendapat satu hiasan panggung.</p>
 <ul class="lm-lesson-list">
 <li class="lm-lesson" data-lesson="beats" data-done="0" data-star="0">
 <a class="lm-lesson-link" href="/explore/learning-music/beats/">
 <svg class="lm-lesson-icon t-0" aria-hidden="true" focusable="false"><use href="#i-circle"/></svg>
-<span class="lm-lesson-title" data-i18n="lesson.beats.listName">Ketukan dan Pola Drum</span>
+<span class="lm-lesson-title"><span data-i18n="lesson.beats.listName">Ketukan dan Pola Drum</span><span class="lm-lesson-gift" data-i18n="home.gift.beats">Mahkota drumer</span></span>
 <span class="lm-lesson-state">
 <svg class="lm-lesson-check" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>
 <svg class="lm-lesson-star" aria-hidden="true" focusable="false"><use href="#i-star"/></svg>
@@ -75,7 +94,7 @@ title: Make a Song
 <li class="lm-lesson" data-lesson="notes-scales" data-done="0" data-star="0">
 <a class="lm-lesson-link" href="/explore/learning-music/notes-scales/">
 <svg class="lm-lesson-icon t-3" aria-hidden="true" focusable="false"><use href="#i-star"/></svg>
-<span class="lm-lesson-title" data-i18n="lesson.notes-scales.listName">Nada dan Tangga Nada</span>
+<span class="lm-lesson-title"><span data-i18n="lesson.notes-scales.listName">Nada dan Tangga Nada</span><span class="lm-lesson-gift" data-i18n="home.gift.notes-scales">Pelangi tujuh nada</span></span>
 <span class="lm-lesson-state">
 <svg class="lm-lesson-check" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>
 <svg class="lm-lesson-star" aria-hidden="true" focusable="false"><use href="#i-star"/></svg>
@@ -87,7 +106,7 @@ title: Make a Song
 <li class="lm-lesson" data-lesson="chords" data-done="0" data-star="0">
 <a class="lm-lesson-link" href="/explore/learning-music/chords/">
 <svg class="lm-lesson-icon t-2" aria-hidden="true" focusable="false"><use href="#i-triangle"/></svg>
-<span class="lm-lesson-title" data-i18n="lesson.chords.listName">Akord dan Progresi</span>
+<span class="lm-lesson-title"><span data-i18n="lesson.chords.listName">Akord dan Progresi</span><span class="lm-lesson-gift" data-i18n="home.gift.chords">Lampu sorot</span></span>
 <span class="lm-lesson-state">
 <svg class="lm-lesson-check" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>
 <svg class="lm-lesson-star" aria-hidden="true" focusable="false"><use href="#i-star"/></svg>
@@ -99,7 +118,7 @@ title: Make a Song
 <li class="lm-lesson" data-lesson="basslines" data-done="0" data-star="0">
 <a class="lm-lesson-link" href="/explore/learning-music/basslines/">
 <svg class="lm-lesson-icon t-1" aria-hidden="true" focusable="false"><use href="#i-square"/></svg>
-<span class="lm-lesson-title" data-i18n="lesson.basslines.listName">Garis Bass</span>
+<span class="lm-lesson-title"><span data-i18n="lesson.basslines.listName">Garis Bass</span><span class="lm-lesson-gift" data-i18n="home.gift.basslines">Pengeras suara</span></span>
 <span class="lm-lesson-state">
 <svg class="lm-lesson-check" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>
 <svg class="lm-lesson-star" aria-hidden="true" focusable="false"><use href="#i-star"/></svg>
@@ -111,7 +130,7 @@ title: Make a Song
 <li class="lm-lesson" data-lesson="melodies" data-done="0" data-star="0">
 <a class="lm-lesson-link" href="/explore/learning-music/melodies/">
 <svg class="lm-lesson-icon t-3" aria-hidden="true" focusable="false"><use href="#i-star"/></svg>
-<span class="lm-lesson-title" data-i18n="lesson.melodies.listName">Melodi</span>
+<span class="lm-lesson-title"><span data-i18n="lesson.melodies.listName">Melodi</span><span class="lm-lesson-gift" data-i18n="home.gift.melodies">Bendera warna-warni</span></span>
 <span class="lm-lesson-state">
 <svg class="lm-lesson-check" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>
 <svg class="lm-lesson-star" aria-hidden="true" focusable="false"><use href="#i-star"/></svg>
@@ -123,7 +142,7 @@ title: Make a Song
 <li class="lm-lesson" data-lesson="song-structure" data-done="0" data-star="0">
 <a class="lm-lesson-link" href="/explore/learning-music/song-structure/">
 <svg class="lm-lesson-icon t-2" aria-hidden="true" focusable="false"><use href="#i-blocks"/></svg>
-<span class="lm-lesson-title" data-i18n="lesson.song-structure.listName">Struktur Lagu</span>
+<span class="lm-lesson-title"><span data-i18n="lesson.song-structure.listName">Struktur Lagu</span><span class="lm-lesson-gift" data-i18n="home.gift.song-structure">Bola disko</span></span>
 <span class="lm-lesson-state">
 <svg class="lm-lesson-check" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>
 <svg class="lm-lesson-star" aria-hidden="true" focusable="false"><use href="#i-star"/></svg>
@@ -134,6 +153,13 @@ title: Make a Song
 </li>
 </ul>
 </section>
+<figure id="quotes">
+<p class="quote-title" data-i18n="quotes.title">Kenapa mending main musik daripada judi</p>
+<blockquote id="quote-text"></blockquote>
+<figcaption><a id="quote-source" href="https://www.who.int/news-room/fact-sheets/detail/gambling" rel="noopener noreferrer"></a></figcaption>
+<button type="button" id="quote-next" data-i18n="quotes.next">Kutipan lain</button>
+<p class="quote-help"><a href="https://www.healing119.id/" rel="noopener noreferrer" data-i18n="quotes.help">Hotline kesehatan jiwa Kemenkes: 119 ext. 8</a></p>
+</figure>
 <footer id="about">
 <p class="alm-grownups" data-i18n="grownUps">Untuk orang dewasa: pelankan volume, terutama saat memakai headphone.</p>
 <p class="alm-unofficial" data-i18n="unofficial">Tidak resmi. Tidak dibuat oleh atau berafiliasi dengan Ableton.</p>
@@ -141,13 +167,14 @@ title: Make a Song
 </footer>
 </main>
 <svg hidden aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-<symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></symbol>
-<symbol id="i-square" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/></symbol>
-<symbol id="i-triangle" viewBox="0 0 24 24"><path d="M12 3 22 21H2z"/></symbol>
-<symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></symbol>
-<symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.9 6.3.6-4.8 4.2 1.4 6.3L12 16.8 6.4 20l1.4-6.3L3 9.5l6.3-.6z"/></symbol>
-<symbol id="i-blocks" viewBox="0 0 24 24"><rect x="2" y="2" width="9" height="9" rx="1.5"/><rect x="13" y="2" width="9" height="9" rx="1.5"/><rect x="2" y="13" width="9" height="9" rx="1.5"/><rect x="13" y="13" width="9" height="9" rx="1.5"/></symbol>
-<symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14"/></symbol>
+<symbol id="i-circle" viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="currentColor" d="M2 0h4v1h1v1h1v4H7v1H6v1H2V7H1V6H0V2h1V1h1z"/></symbol>
+<symbol id="i-square" viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="currentColor" d="M1 1h6v6H1z"/></symbol>
+<symbol id="i-triangle" viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="currentColor" d="M3 0h2v2h1v2h1v2h1v2H0V6h1V4h1V2h1z"/></symbol>
+<symbol id="i-check" viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="currentColor" d="M0 3h1v1h1v1h1V4h1V3h1V2h1V1h2v2H7v1H6v1H5v1H4v1H2V6H1V5H0z"/></symbol>
+<symbol id="i-star" viewBox="0 0 9 9" shape-rendering="crispEdges"><path fill="currentColor" d="M4 0h1v2h1v1h3v1H8v1H7v2h1v2H6V8H3v1H1V7h1V5H1V4H0V3h3V2h1z"/></symbol>
+<symbol id="i-blocks" viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h3v3H0zM5 0h3v3H5zM0 5h3v3H0zM5 5h3v3H5z"/></symbol>
+<symbol id="i-speak" viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="currentColor" fill-rule="evenodd" d="M0 0h8v6H4v1H3v1H2V6H0zM1 2h6V1H1zM1 4h4V3H1z"/></symbol>
+<symbol id="i-stop" viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="currentColor" d="M1 1h6v6H1z"/></symbol>
 </svg>
 <noscript>Halaman ini butuh JavaScript untuk memutar suara. / This page needs JavaScript to play sounds.</noscript>
 <div id="live" class="lm-vh" role="status" aria-live="polite" aria-atomic="true"></div>

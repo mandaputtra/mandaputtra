@@ -27,6 +27,7 @@ const PROJECT_FILES = [
   "explore/learning-music/song-structure/index.njk",
   "js/explore-learning-music-shared.js",
   "js/explore-learning-music-audio.js",
+  "js/explore-learning-music-stage.js",
   "js/explore-learning-music-lessons.js",
   "js/explore-learning-music.js",
   "css/explore-learning-music.css",
@@ -148,8 +149,8 @@ test("the shipped tree passes with five ok lines and the documented counts", () 
   const okLines = lines.filter((line) => /^ok (data|copy|manifest|budget|license) \(/.test(line));
   assert.equal(okLines.length, 5);
   assert.match(result.stdout, /ok data \(15 rules\): 6 lessons, 24 steps, 24 toy regions, 5 families, 64 drum cells/);
-  assert.match(result.stdout, /ok copy \(8 rules\): 140 leaves per language, 19 flat keys/);
-  assert.match(result.stdout, /ok manifest \(12 rules\): 25 paths, 16 precache URLs, 7 live regions/);
+  assert.match(result.stdout, /ok copy \(8 rules\): 171 leaves per language, 19 flat keys/);
+  assert.match(result.stdout, /ok manifest \(12 rules\): 26 paths, 18 precache URLs, 7 live regions/);
   assert.match(result.stdout, /ok budget \(3 rules\): 24 toy regions, 64 drum cells/);
   assert.match(result.stdout, /ok license \(3 rules\)/);
   assert.match(result.stdout, /ok 41 rules in 5 checks/);
@@ -163,10 +164,10 @@ test("--json reports stable counts and no absolute paths", () => {
     lessons: 6,
     steps: 24,
     toyRegions: 24,
-    leaves: 280,
-    paths: 25,
+    leaves: 342,
+    paths: 26,
     liveRegions: 7,
-    precacheUrls: 16,
+    precacheUrls: 18,
     flatKeys: 19,
   });
   assert.equal(report.ok, true);
@@ -220,4 +221,9 @@ test("a missing live region fails the manifest check", () => {
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+test("the audio engine leaves ctx.onstatechange to Tone, or every voice stays silent", () => {
+  const source = readFileSync(join(PROJECT_ROOT, "js/explore-learning-music-audio.js"), "utf8");
+  assert.doesNotMatch(source, /\.onstatechange\s*=/);
 });

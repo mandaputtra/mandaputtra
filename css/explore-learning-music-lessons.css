@@ -1,18 +1,25 @@
+@font-face {
+  font-family: "Press Start 2P";
+  src: url("/fonts/PressStart2P-latin.woff2") format("woff2");
+  font-display: swap;
+}
+
 body[data-lesson] {
-  --bg: #111111;
+  --bg: #120e2e;
   --fg: #ececec;
-  --muted: #a8a8a8;
-  --off: #1a1a1a;
-  --line: #333333;
+  --muted: #b9b3dc;
+  --off: #1f1947;
+  --line: #3a2f7a;
   --ink: #111111;
-  --radius: 12px;
+  --pixel: "Press Start 2P", ui-monospace, monospace;
+  --bevel: inset 3px 3px 0 rgb(255 255 255 / .22), inset -3px -3px 0 rgb(0 0 0 / .32);
   --c: #4fd1c5;
   margin: 0;
-  padding: 0 20px 48px;
+  padding: 0 20px max(48px, env(safe-area-inset-bottom));
   background: var(--bg);
   color: var(--fg);
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  font-size: 1.0625rem;
+  font-family: ui-monospace, "SF Mono", "Roboto Mono", Menlo, Consolas, monospace;
+  font-size: 1rem;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -93,60 +100,104 @@ body[data-lesson] main,
   margin-inline-start: auto;
 }
 
-.lm-lang button {
+body[data-lesson] .lm-lang button {
   min-inline-size: 44px;
   min-block-size: 44px;
   border: 2px solid #555555;
-  border-radius: var(--radius);
   background: transparent;
   color: var(--muted);
-  font-weight: 700;
+  font: .75rem/1 var(--pixel);
   cursor: pointer;
 }
 
-.lm-lang [aria-pressed='true'] {
+body[data-lesson] .lm-lang [aria-pressed='true'] {
   border-color: var(--fg);
   background: var(--fg);
   color: var(--ink);
 }
 
 .lm-head h1 {
-  flex-basis: 100%;
-  margin: 20px 0 0;
-  font-size: 2rem;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
+  flex: 1 1 calc(100% - 160px);
+  margin: 8px 0 0;
+  color: var(--c);
+  font: 1.125rem/1.4 var(--pixel);
 }
 
+/* Four stars, one per mission. */
 .lm-indicator {
-  margin: 4px 0 0;
-  padding: 2px 10px;
-  border: 1px solid var(--c);
-  border-radius: 999px;
-  color: var(--c);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+  display: flex;
+  gap: 4px;
+  margin: 8px 0 0;
+}
+
+.lm-indicator span {
+  display: grid;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border: 2px solid transparent;
+  color: var(--line);
+}
+
+.lm-indicator span[data-now] { border-color: var(--fg); }
+.lm-indicator span[data-done] { color: #ffd23f; }
+
+.lm-indicator svg {
+  inline-size: 18px;
+  block-size: 18px;
+}
+
+/* The stage stays in view while the child taps the grid. */
+.lm-stage {
+  max-width: 640px;
+  margin: 12px auto 0;
+  overflow: hidden;
+  background: #0d0b24;
+  box-shadow: 0 0 0 4px var(--line);
+}
+
+.lm-stage canvas {
+  display: block;
+  margin: 0 auto;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+}
+
+/* Phone held sideways: leave room for the grid. */
+@media (max-height: 500px) {
+  .lm-stage { max-width: 320px; }
+}
+
+@media (min-height: 700px) {
+  .lm-stage {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
 }
 
 /* Step */
 
 .lm-step {
-  margin-block: 28px 0;
+  margin-block: 20px 0;
 }
 
 .lm-step h2 {
-  margin: 0 0 16px;
-  font-size: 1.25rem;
-  line-height: 1.3;
+  margin: 0 0 12px;
+  scroll-margin-top: 220px;
+  font: .875rem/1.6 var(--pixel);
 }
 
 .lm-step h2:focus { outline: none; }
 
 .lm-bubble {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  grid-template-rows: auto 1fr;
+  gap: 8px 12px;
 }
 
 .lm-bubble img {
@@ -156,34 +207,61 @@ body[data-lesson] main,
 }
 
 .lm-bubble span {
-  padding: 12px 16px;
-  border: 1px solid var(--line);
-  border-radius: 4px var(--radius) var(--radius) var(--radius);
+  grid-area: 1 / 2 / 3;
+  padding: 10px 14px;
+  border: 3px solid var(--line);
   background: var(--off);
 }
 
+.lm-speak {
+  display: grid;
+  place-items: center;
+  inline-size: 56px;
+  block-size: 48px;
+  padding: 0;
+  border: 0;
+  background: #4fd1c5;
+  box-shadow: var(--bevel);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.lm-speak svg {
+  inline-size: 24px;
+  block-size: 24px;
+}
+
+/* The mission: the one thing to do on this screen. */
 .lm-try {
+  box-sizing: border-box;
   display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin: 16px 0 0;
-  color: var(--muted);
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  background: var(--c);
+  box-shadow: var(--bevel);
+  color: var(--ink);
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+[data-done] > .lm-try {
+  background: #8bdc65;
 }
 
 .lm-try svg {
   flex: none;
   inline-size: 1.25em;
   block-size: 1.25em;
-  margin-block-start: 0.1em;
-  color: var(--c);
 }
 
 /* Toy: every lesson is a grid, after Ableton Learning Music. */
 
 .lm-toy {
   --on: var(--c);
-  --cell: #3d3d3d;
-  --lane: #2a2a2a;
+  --cell: #3b3274;
+  --lane: #2a2358;
   margin-block: 20px 0;
 }
 
@@ -203,9 +281,9 @@ body[data-lesson='beats'] .lm-toy {
   min-inline-size: 0;
   min-block-size: 48px;
   padding: 8px 16px;
-  border: 2px solid #3a3a3a;
-  border-radius: var(--radius);
-  background: var(--off);
+  border: 0;
+  background: var(--lane);
+  box-shadow: var(--bevel);
   color: var(--fg);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -275,9 +353,8 @@ body[data-lesson='beats'] .lm-toy {
   align-items: center;
   gap: 16px;
   min-block-size: 52px;
-  margin-block-start: 12px;
-  padding: 10px 14px;
-  border-radius: var(--radius) var(--radius) 0 0;
+  margin-block-start: 8px;
+  padding: 6px 14px;
   background: var(--lane);
   font-size: 0.9375rem;
   font-variant-numeric: tabular-nums;
@@ -291,8 +368,29 @@ body[data-lesson='beats'] .lm-toy {
 .lm-tempo input {
   flex: 1;
   min-inline-size: 0;
-  min-block-size: 32px;
-  accent-color: var(--on);
+  min-block-size: 44px;
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background: linear-gradient(var(--bg), var(--bg)) center / 100% 8px no-repeat;
+  cursor: pointer;
+}
+
+.lm-tempo input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  inline-size: 24px;
+  block-size: 32px;
+  background: var(--on);
+  box-shadow: var(--bevel);
+}
+
+.lm-tempo input::-moz-range-thumb {
+  inline-size: 24px;
+  block-size: 32px;
+  border: 0;
+  border-radius: 0;
+  background: var(--on);
+  box-shadow: var(--bevel);
 }
 
 /* Phones: the player runs edge to edge so every cell gets the full width. */
@@ -305,10 +403,6 @@ body[data-lesson='beats'] .lm-toy {
   .lm-gridbar {
     padding-inline: 20px;
   }
-
-  .lm-tempo {
-    border-radius: 0;
-  }
 }
 
 /* Song structure: layer switches sit above the grid. */
@@ -316,7 +410,8 @@ body[data-lesson='beats'] .lm-toy {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  padding: 0 14px 10px;
+  margin-block-start: 12px;
+  padding: 10px 14px;
   background: var(--lane);
 }
 
@@ -336,14 +431,31 @@ body[data-lesson='beats'] .lm-toy {
 
 .lm-beatgrid {
   display: flex;
+  gap: 4px;
+  margin-block-start: 12px;
+}
+
+.lm-half {
+  flex: 1 1 0;
+  min-inline-size: 0;
+  display: flex;
   flex-direction: column;
-  gap: 1px;
-  padding-block-start: 1px;
+  gap: 2px;
+}
+
+/* Side by side, the second half reads on from the first, without its own names. */
+@media (min-width: 720px) {
+  .lm-half + .lm-half .lm-lane > :first-child { display: none; }
+  .lm-wide .lm-half:first-child { flex-grow: 1.25; }
+}
+
+@media (max-width: 719px) {
+  .lm-beatgrid { flex-direction: column; }
 }
 
 .lm-lane {
   display: flex;
-  gap: 1px;
+  gap: 2px;
 }
 
 .lm-lane > * {
@@ -355,9 +467,9 @@ body[data-lesson='beats'] .lm-toy {
   flex: 0 0 clamp(48px, 13vw, 104px);
 }
 
-/* 16-step grids: slightly wider line before steps 5, 9, 13. */
-.lm-wide .lm-lane > :nth-child(4n + 2):not(:nth-child(2)) {
-  margin-inline-start: 1px;
+/* 16-step grids: a gap before each new beat. */
+.lm-wide .lm-lane > :nth-child(6) {
+  margin-inline-start: 4px;
 }
 
 .lm-lane-name {
@@ -374,20 +486,46 @@ body[data-lesson='beats'] .lm-toy {
 }
 
 .lm-toy .lm-cell {
-  min-block-size: clamp(34px, 7vw, 52px);
+  min-block-size: 44px;
   padding: 0;
-  border: 0;
-  border-radius: 0;
+  box-shadow: none;
   background: var(--cell);
 }
 
 .lm-toy .lm-cell[aria-pressed='true'] {
+  box-shadow: var(--bevel);
   background: var(--on);
 }
 
 /* Locked columns (fixed ending, listen-only steps) stay visible but dimmed. */
 .lm-toy .lm-cell:disabled {
   opacity: 0.45;
+}
+
+/* One colour per note, the same as the jam keys on the song page. */
+[data-row^="C"], [data-row-name^="C"] { --note: #ff6b6b; }
+[data-row^="D"], [data-row-name^="D"] { --note: #ff9f43; }
+[data-row^="E"], [data-row-name^="E"] { --note: #ffd93d; }
+[data-row^="F"], [data-row-name^="F"] { --note: #8bdc65; }
+[data-row^="G"], [data-row-name^="G"] { --note: #2ec4a6; }
+[data-row^="A"], [data-row-name^="A"] { --note: #a78bfa; }
+[data-row^="B"], [data-row-name^="B"] { --note: #ff8ad1; }
+
+body:is([data-lesson='notes-scales'], [data-lesson='melodies'], [data-lesson='chords']) .lm-cell { --on: var(--note); }
+
+body:is([data-lesson='notes-scales'], [data-lesson='melodies'], [data-lesson='chords']) .lm-lane-name {
+  background: var(--note);
+  color: var(--ink);
+}
+
+/* Tap here next. */
+.lm-toy [data-hint] {
+  box-shadow: inset 0 0 0 4px var(--on);
+}
+
+.lm-toy .lm-cell[data-hint][aria-pressed='true'],
+.lm-transport button[data-hint] {
+  box-shadow: inset 0 0 0 4px var(--fg);
 }
 
 .lm-toy .lm-cell[data-now] {
@@ -402,7 +540,7 @@ body[data-lesson='beats'] .lm-toy {
 }
 
 @media (hover: hover) {
-  .lm-toy .lm-cell[aria-pressed='false']:not(:disabled):hover { background: #4d4d4d; }
+  .lm-toy .lm-cell[aria-pressed='false']:not(:disabled):hover { background: #4d4290; }
 }
 
 .lm-steps span {
@@ -413,12 +551,9 @@ body[data-lesson='beats'] .lm-toy {
   font-variant-numeric: tabular-nums;
 }
 
-.lm-steps-beat span {
-  color: #666666;
-}
-
-.lm-steps-beat span:nth-child(4n + 2) {
+.lm-wide .lm-steps span:nth-child(4n + 2) {
   color: var(--fg);
+  font-weight: 700;
 }
 
 /* Step navigation */
@@ -437,31 +572,34 @@ body[data-lesson] [data-nav] {
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  line-height: 1.5;
   text-decoration: none;
   min-inline-size: 96px;
   min-block-size: 48px;
   padding: 8px 20px;
-  border: 2px solid #555555;
-  border-radius: var(--radius);
-  background: transparent;
+  border: 0;
+  background: var(--off);
+  box-shadow: var(--bevel);
   color: var(--fg);
-  font-weight: 600;
+  font: .75rem/1.4 var(--pixel);
   cursor: pointer;
 }
 
 body[data-lesson] [data-nav='next'] {
-  border-color: var(--fg);
   background: var(--fg);
   color: var(--ink);
 }
 
 body[data-lesson] [data-nav]:disabled {
-  border-style: dashed;
+  box-shadow: none;
   background: transparent;
   color: var(--muted);
   cursor: default;
   opacity: 0.6;
+}
+
+/* Mission done: Next is the way on. */
+[data-done] > .lm-nav [data-nav='next'] {
+  background: #8bdc65;
 }
 
 /* Finish */
@@ -474,14 +612,19 @@ body[data-lesson] [data-nav]:disabled {
   margin-block: 28px 0;
   padding: 20px;
   border: 2px solid var(--c);
-  border-radius: var(--radius);
 }
 
 .lm-done {
   margin: 0;
-  font-size: 1.25rem;
-  font-weight: 700;
+  font: 1rem/1.4 var(--pixel);
 }
+
+.lm-gift {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.lm-gift strong { color: #ffd23f; }
 
 .lm-star {
   display: inline-flex;
@@ -489,6 +632,10 @@ body[data-lesson] [data-nav]:disabled {
   gap: 6px;
   color: var(--c);
   font-weight: 600;
+}
+
+.lm-star[data-star="0"] svg {
+  opacity: .35;
 }
 
 .lm-star svg {
@@ -507,10 +654,10 @@ body[data-lesson] [data-nav]:disabled {
   min-block-size: 48px;
   margin-inline-start: auto;
   padding: 8px 20px;
-  border-radius: var(--radius);
   background: var(--c);
   color: var(--ink);
-  font-weight: 700;
+  box-shadow: var(--bevel);
+  font: .75rem/1.6 var(--pixel);
   text-decoration: none;
 }
 
@@ -541,6 +688,17 @@ body[data-lesson] [data-nav]:disabled {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  @keyframes lm-blink {
+    50% { opacity: .45; }
+  }
+
+  @keyframes lm-pop {
+    50% { transform: translateY(-5px); }
+  }
+
+  .lm-toy [data-hint] { animation: lm-blink 1s steps(6) infinite; }
+  [data-done] > .lm-nav [data-nav='next'] { animation: lm-pop .8s steps(4) infinite; }
+
   body[data-lesson]:not([data-motion='reduce']) :is(.lm-toy button, [data-nav], .lm-cta) {
     transition: transform 80ms ease-out;
   }
