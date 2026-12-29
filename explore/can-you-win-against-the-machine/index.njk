@@ -3,128 +3,127 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Can you beat the machine?</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="A short pixel story about gambling, told by Zeus. You get $10 and a coin. Can you win?">
+  <meta name="theme-color" content="#1a1024">
+  <title>Gambling! Can you beat the machine?</title>
+  <link rel="preload" href="/fonts/Jersey15-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link href="/css/reset.css" rel="stylesheet">
   <link href="/css/explore-can-you-win-against-the-machine.css" rel="stylesheet">
 </head>
 
 <body>
-  <header class="topbar">
-    <a class="back" href="/explore/">&larr; Explore</a>
-    <div class="lang" role="group" aria-label="Language">
-      <button type="button" data-lang="en">EN</button>
-      <button type="button" data-lang="id">ID</button>
-    </div>
-  </header>
+  <canvas id="scene" aria-hidden="true"></canvas>
 
-  <main>
-    <section id="welcome-screen" class="screen">
-      <h1 data-i18n="t.title">Can you beat the machine?</h1>
-      <p class="lead" data-i18n="t.subtitle"></p>
-      <p>
-        I told my friends: you will not win. Some ran out of money to top up. Some went to jail.
-        Some took their own lives out of shame. At least 20 million people in Indonesia are caught in this.
-      </p>
-      <p>
-        Everyone wants the big win. Money makes every problem go away, if you have none.
-        The machine knows that. So try it yourself. Here is $10.
-      </p>
-      <button id="start" class="btn primary" type="button">Start</button>
-    </section>
+  <div id="stage" data-scene="title">
+    <button id="menu-open" class="corner" type="button" aria-haspopup="dialog"><i></i><i></i><i></i></button>
 
-    <section id="game" class="screen" hidden>
-      <div class="hud">
-        <div class="stat">
-          <span class="label" data-i18n="ui.balance"></span>
-          <strong id="balance" class="big">$10</strong>
+    <main>
+      <section id="title" class="scene">
+        <h1 id="word"></h1>
+        <p class="outlined" data-i18n="title.sub"></p>
+        <button class="btn red" type="button" data-i18n="title.start"></button>
+      </section>
+
+      <section id="story" class="scene" hidden>
+        <div class="bubble">
+          <p id="story-text" class="say"></p>
+          <div class="turn">
+            <button id="skip" class="quiet" type="button" data-i18n="story.skip"></button>
+            <button id="story-next" class="btn red next" type="button"></button>
+          </div>
         </div>
-        <div class="stat">
-          <span class="label" data-i18n="ui.winRate"></span>
-          <strong id="winrate" class="big">??%</strong>
-        </div>
-        <label class="stat">
-          <span class="label" data-i18n="ui.mode"></span>
-          <select id="mode">
-            <option value="friendly" data-i18n="ui.modeFriendly"></option>
-            <option value="normal" data-i18n="ui.modeNormal" selected></option>
-            <option value="brutal" data-i18n="ui.modeBrutal"></option>
-          </select>
-          <small id="mode-desc"></small>
-        </label>
-      </div>
-      <div id="meta-row" hidden></div>
+      </section>
 
-      <div class="panel">
-        <label class="label" for="bet" data-i18n="ui.bet"></label>
-        <input id="bet" type="number" inputmode="numeric" min="1" step="1" placeholder="$1">
-        <small class="hint" data-i18n="hint.betRules"></small>
-
-        <span class="label" data-i18n="ui.pick"></span>
+      <section id="game" class="scene" hidden>
+        <p class="money outlined"><span data-i18n="game.balance"></span><strong id="balance"></strong></p>
+        <canvas id="chart" class="chart" role="img"></canvas>
+        <canvas id="coin" width="88" height="92" aria-hidden="true"></canvas>
+        <p id="result" class="outlined" aria-hidden="true"></p>
         <div class="picks">
-          <button id="pick-0" class="btn coin" type="button"><img src="/img/coin-head.png" alt="" width="96" height="96"><span data-i18n="ui.head"></span></button>
-          <button id="pick-1" class="btn coin" type="button"><img src="/img/coin-tail.png" alt="" width="96" height="96"><span data-i18n="ui.tail"></span></button>
+          <button class="btn red" type="button" data-pick="0" data-i18n="game.head"></button>
+          <button class="btn blue" type="button" data-pick="1" data-i18n="game.tail"></button>
         </div>
-        <p id="error" class="error" role="alert"></p>
+      </section>
 
-        <div id="result" class="result" hidden>
-          <strong id="result-title"></strong>
-          <span id="result-detail"></span>
-          <small id="round-detail"></small>
+      <section id="end" class="scene" hidden>
+        <h2 id="end-title"></h2>
+        <div class="bubble">
+          <p id="end-text" class="say"></p>
+          <div class="turn">
+            <small id="end-page"></small>
+            <button id="end-next" class="btn red next" type="button" data-i18n="story.next"></button>
+          </div>
         </div>
+      </section>
+    </main>
 
-        <button id="cash-out" class="btn ghost" type="button" data-i18n="ui.cashOut"></button>
+    <div class="floor">
+      <canvas id="zeus" width="96" height="112" aria-hidden="true"></canvas>
+      <div class="side">
+        <p id="comment" class="bubble small" aria-hidden="true" hidden></p>
+        <div id="stats" hidden>
+          <dl>
+            <div><dt data-i18n="end.flips"></dt><dd id="stat-flips"></dd></div>
+            <div><dt data-i18n="end.won"></dt><dd id="stat-won"></dd></div>
+            <div><dt data-i18n="end.best"></dt><dd id="stat-best"></dd></div>
+            <div><dt data-i18n="end.kept"></dt><dd id="stat-left"></dd></div>
+          </dl>
+          <button id="again" class="btn blue" type="button" data-i18n="end.again"></button>
+        </div>
       </div>
+    </div>
+  </div>
 
-      <div id="chart-card" class="panel" hidden>
-        <h2 data-i18n="ui.chartTitle"></h2>
-        <canvas id="balance-chart"></canvas>
+  <p id="live" class="sr-only" role="status"></p>
+
+  <dialog id="menu" aria-labelledby="menu-title">
+    <h2 id="menu-title" data-i18n="menu.title"></h2>
+    <button id="menu-close" class="quiet close" type="button">&times;</button>
+    <fieldset>
+      <legend data-i18n="menu.mode"></legend>
+      <div class="options" data-setting="mode">
+        <button type="button" value="friendly" data-i18n="menu.friendly"></button>
+        <button type="button" value="normal" data-i18n="menu.normal"></button>
+        <button type="button" value="brutal" data-i18n="menu.brutal"></button>
       </div>
-
-      <div id="history-card" class="panel" hidden>
-        <h2 data-i18n="ui.historyTitle"></h2>
-        <table>
-          <thead>
-            <tr>
-              <th data-i18n="ui.round"></th>
-              <th data-i18n="ui.bet"></th>
-              <th data-i18n="ui.youPicked"></th>
-              <th data-i18n="ui.result"></th>
-              <th data-i18n="ui.balance"></th>
-            </tr>
-          </thead>
-          <tbody id="history"></tbody>
-        </table>
+      <p id="mode-note"></p>
+    </fieldset>
+    <fieldset>
+      <legend data-i18n="menu.stake"></legend>
+      <div class="options" data-setting="stake">
+        <button type="button" value="zeus">Zeus</button>
+        <button type="button" value="1">$1</button>
+        <button type="button" value="5">$5</button>
+        <button type="button" value="all" data-i18n="menu.all"></button>
       </div>
-
-      <div id="end" class="panel reveal" hidden>
-        <h2 data-i18n="end.title"></h2>
-        <p data-i18n="end.subtitle"></p>
-        <dl>
-          <div><dt data-i18n="end.roundsPlayed"></dt><dd id="stat-rounds"></dd></div>
-          <div><dt data-i18n="end.wins"></dt><dd id="stat-wins"></dd></div>
-          <div><dt data-i18n="end.losses"></dt><dd id="stat-losses"></dd></div>
-          <div><dt data-i18n="end.maxBalance"></dt><dd id="stat-max"></dd></div>
-          <div><dt data-i18n="end.finalBalance"></dt><dd id="stat-final"></dd></div>
-          <div><dt data-i18n="end.hiddenWinRate"></dt><dd id="stat-hidden-win"></dd></div>
-          <div><dt data-i18n="end.observedWinRate"></dt><dd id="stat-observed-win"></dd></div>
-          <div><dt data-i18n="end.expectedValue"></dt><dd id="stat-ev"></dd></div>
-        </dl>
-        <p data-i18n="end.explain1"></p>
-        <p data-i18n="end.explain2"></p>
-        <p class="note" data-i18n="end.note"></p>
-        <button id="again" class="btn primary" type="button" data-i18n="ui.again"></button>
+      <p data-i18n="menu.stakeNote"></p>
+    </fieldset>
+    <fieldset class="half">
+      <legend data-i18n="menu.language"></legend>
+      <div class="options" data-setting="lang">
+        <button type="button" value="en" lang="en" aria-label="English">EN</button>
+        <button type="button" value="id" lang="id" aria-label="Bahasa Indonesia">ID</button>
       </div>
-    </section>
-  </main>
+    </fieldset>
+    <fieldset class="half">
+      <legend data-i18n="menu.sound"></legend>
+      <div class="options" data-setting="sound">
+        <button type="button" value="on" data-i18n="menu.on"></button>
+        <button type="button" value="off" data-i18n="menu.off"></button>
+      </div>
+    </fieldset>
+    <button id="walk" class="btn red" type="button"></button>
+    <p class="links">
+      <a href="/explore/">&larr; Explore</a>
+      <span><span data-i18n="menu.sources"></span>
+        <a href="https://www.who.int/news-room/fact-sheets/detail/gambling">WHO</a>,
+        <a href="https://www.idntimes.com/business/finance/ppatk-transaksi-judi-online-2025-turun-20-persen-jadi-rp286-84-t-c1c2-01-dz73p-ck573m">PPATK</a></span>
+    </p>
+  </dialog>
 
+  <noscript><p class="noscript">This little game needs JavaScript. The short version: you cannot beat the machine. You can only stop playing.</p></noscript>
   <script src="/js/explore-can-you-win-against-the-machine.js"></script>
-  <script>
-    document.getElementById("start").addEventListener("click", function () {
-      document.getElementById("welcome-screen").hidden = true;
-      document.getElementById("game").hidden = false;
-    });
-  </script>
 </body>
 
 </html>
