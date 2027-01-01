@@ -10,9 +10,19 @@ Newest first. shorttap is not on Google Play yet, so these changes are in versio
 
 ## 0.1.0 (in development)
 
+### 1 January 2027
+
+- Typing is smoother right after you open the search window, most of all on slower phones. The ad now waits until you pause typing.
+- Icons in the results no longer flash while you type.
+- Settings pages, shortcuts, contacts and chats now open in their own window. Before, the shorttap icon could bring you back to the last page you opened instead of search.
+- "Set as assist app" now opens the system page where you choose the assistant. Before, the button did nothing.
+- On Android 12 and earlier, shorttap now explains how to add the Quick Settings tile instead of showing "Unavailable".
+- Without an internet connection, the results no longer have an empty gap where the ad would be.
+- App icons on the widgets have smooth edges.
+
 ### 27 December 2026
 
-- You can now hide a search result: touch and hold it, then tap Hide. It leaves search, the opening list and the widget's most used apps. Apps you picked for a widget yourself stay there.
+- You can now hide a search result: swipe it right, then tap Hide. It leaves search, the opening list and the widget's most used apps. Apps you picked for a widget yourself stay there.
 - Settings has a new Hidden items list where you can bring hidden results back.
 - The privacy policy now lists the hidden items that are stored on your device.
 
