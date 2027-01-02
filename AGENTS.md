@@ -75,7 +75,7 @@ All posts auto-use `layouts/post.njk` via `posts/posts.11tydata.json`.
 
 ## shorttap pages
 
-`explore/shorttap/` holds the public app page, privacy policy and changelog of the shorttap Android app. Google Play and the app itself link to `/explore/shorttap/privacy/`, so do not move it.
+`explore/shorttap/` holds the public app page and privacy policy of the shorttap Android app. Google Play and the app itself link to `/explore/shorttap/privacy/`, so do not move it.
 
 - Keep `_includes/layouts/shorttap.njk` free of scripts, analytics and third-party requests.
 - The privacy policy source is `docs/policy/privacy-policy.md` in the shorttap repository. Change it there first, then copy it here with the same effective date.

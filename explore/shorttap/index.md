@@ -8,7 +8,7 @@ description: Type two letters, tap Enter, and open any app, setting or chat on y
 
 shorttap is a search window for your Android phone. Type two letters, tap Enter, and open an app, a setting or a chat.
 
-It is still in development and is not on Google Play yet. The [changelog](/explore/shorttap/changelog/) lists what works today.
+It is still in development and is not on Google Play yet.
 
 <div class="shots">
 <img src="/img/shorttap/search-light.webp" width="540" height="1110" alt="shorttap search window in light mode, listing apps above the keyboard">
